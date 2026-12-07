@@ -2,7 +2,7 @@
   "$schema": "https://biomejs.dev/schemas/1.8.3/schema.json",
   "files": {
     "include": ["**/**"],
-    "ignore": ["node_modules", "lib", "browser", "benchmark"]
+    "ignore": ["node_modules", "lib", "browser", "benchmark", "website/dist"]
   },
   "linter": {
     "enabled": true,
@@ -57,6 +57,33 @@
           },
           "nursery": {
             "useTopLevelRegex": "off"
+          }
+        }
+      }
+    },
+    {
+      "include": ["website"],
+      "linter": {
+        "rules": {
+          "nursery": {
+            "noReactSpecificProps": "off",
+            "noUndeclaredDependencies": "off"
+          },
+          "suspicious": {
+            "noArrayIndexKey": "off"
+          }
+        }
+      }
+    },
+    {
+      "include": ["website/vite.config.ts"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "off"
+          },
+          "style": {
+            "noDefaultExport": "off"
           }
         }
       }

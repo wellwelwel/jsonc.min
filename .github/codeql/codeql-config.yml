@@ -3,3 +3,4 @@ name: 'CodeQL Config'
 paths:
   - src/
   - lib/
+  - website/src/

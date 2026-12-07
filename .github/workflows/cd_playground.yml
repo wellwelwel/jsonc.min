@@ -1,0 +1,82 @@
+name: '🛝 CD — Playground'
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'website/**'
+      - '.github/workflows/cd_playground.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'website/**'
+      - '.github/workflows/cd_playground.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    name: Build
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - name: ➕ Actions - Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: ➕ Actions - Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          check-latest: true
+          node-version: lts/*
+
+      - name: ➕ Cache dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.npm
+          key: npm-website-linux-${{ hashFiles('website/package-lock.json') }}
+          restore-keys: npm-website-linux-
+
+      - name: 📦 Installing Dependencies
+        run: npm ci --ignore-scripts
+
+      - name: 🔬 Testing Playground
+        run: npm test
+
+      - name: 🧑🏻‍🍳 Building Playground
+        run: npm run build
+
+      - name: 📤 Uploading Playground
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: website/dist
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    name: Deploy
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 🚀 Deploying to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
